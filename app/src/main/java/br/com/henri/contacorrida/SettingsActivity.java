@@ -21,7 +21,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 import java.util.Locale;
 
-/** Settings for the user's ride evaluation, alerts and appearance. */
+/** Configurações de avaliação de corridas, alertas e aparência escolhidas pelo usuário. */
 public class SettingsActivity extends Activity {
     private static final int BG=Color.rgb(7,9,22), CARD=Color.rgb(14,19,42), FIELD=Color.rgb(18,25,51);
     private static final int WHITE=Color.rgb(244,242,255), MUTED=Color.rgb(169,178,205), CYAN=Color.rgb(82,245,239);

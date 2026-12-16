@@ -1,20 +1,20 @@
-# Tempo Real (Tempo R$)
+# Tempo R$ — apoio para motoristas
 
-Tempo Real é um aplicativo Android de apoio a motoristas de aplicativo. Ele ajuda a avaliar ofertas de corrida, acompanhar ganhos e metas, e consultar um histórico local. O Copiloto lê as ofertas visíveis do Uber Driver e do 99 Motorista e mostra uma análise para o motorista decidir.
+Tempo R$ é um aplicativo para Android que ajuda motoristas a avaliar ofertas de corrida, acompanhar ganhos e metas e consultar um histórico local. O Copiloto lê as ofertas visíveis no Uber Driver e no 99 Motorista e apresenta uma análise para apoiar a decisão do motorista.
 
 ## Recursos
 
-- **Copiloto de ofertas:** monitora somente os aplicativos selecionados, lê texto acessível e usa OCR no aparelho quando necessário. Pode mostrar alertas locais por notificação e voz.
+- **Copiloto de ofertas:** monitora somente os aplicativos selecionados, lê o texto acessível e usa reconhecimento de texto na tela quando necessário. Pode mostrar alertas locais por notificação e voz.
 - **Análise da oferta:** apresenta valor, distância e tempo, incluindo o deslocamento até a coleta, e estima R$/km, R$/h e custo do veículo com base nas configurações.
 - **Cartão e atalho flutuante:** permite ajustar aparência, métricas e tempo de exibição; o botão flutuante é opcional.
 - **Cálculo de ganhos:** permite avaliar viagens e comparar resultados com parâmetros e metas pessoais.
 - **Metas e histórico:** acompanha progresso diário, semanal e mensal e mantém um histórico consultável no aparelho.
-- **Câmera Secreta:** gravação de vídeo sem áudio, iniciada pelo motorista. O Android mostra uma notificação durante a gravação; os vídeos são salvos em `Movies/Tempo R$`.
+- **Câmera Secreta:** gravação de vídeo sem áudio, iniciada pelo motorista. O Android mostra uma notificação durante a gravação; os vídeos são salvos na pasta de vídeos do aparelho, em `Movies/Tempo R$`.
 - **Simulador:** o módulo `simulator` oferece ofertas fictícias para experimentar o leitor sem depender de uma corrida real.
 
 ## Como funciona o Copiloto
 
-1. Ative o Copiloto no painel do Tempo Real.
+1. Ative o Copiloto no painel do Tempo R$.
 2. Permita as notificações do aplicativo.
 3. Em **Configurações do Android → Acessibilidade**, ative **Aviso de ofertas do Tempo R$**.
 4. Escolha quais aplicativos de motorista serão monitorados e ajuste os alertas.

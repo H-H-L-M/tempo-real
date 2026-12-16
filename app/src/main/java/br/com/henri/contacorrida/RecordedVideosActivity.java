@@ -27,7 +27,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.Collections;
 
-/** Lists and plays the videos created by the app's Secret Camera. */
+/** Lista e reproduz os vídeos criados pela Câmera Secreta do aplicativo. */
 public class RecordedVideosActivity extends Activity {
     private static final int BG=Color.rgb(7,9,22), NAV=Color.rgb(8,24,51), CARD=Color.rgb(14,19,42);
     private static final int WHITE=Color.rgb(244,242,255), MUTED=Color.rgb(169,178,205), CYAN=Color.rgb(82,245,239), PINK=Color.rgb(255,55,196);

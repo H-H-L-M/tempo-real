@@ -36,7 +36,7 @@ import java.util.Arrays;
 import java.util.Date;
 import java.util.Locale;
 
-/** User-started, visible, video-only camera recording. */
+/** Gravação de vídeo apenas pela câmera, visível e iniciada pelo usuário. */
 public class CameraRecorderService extends Service {
     public static final String ACTION_START = "br.com.henri.contacorrida.camera.START";
     public static final String ACTION_STOP = "br.com.henri.contacorrida.camera.STOP";

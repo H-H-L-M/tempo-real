@@ -23,7 +23,7 @@ import java.util.Calendar;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** Daily, weekly and monthly goals based on completed rides and their final fares. */
+/** Metas diárias, semanais e mensais baseadas em corridas concluídas e seus valores finais. */
 public class GoalsActivity extends Activity {
     private static final int BG=Color.rgb(7,9,22), NAV=Color.rgb(8,24,51), CARD=Color.rgb(14,19,42), FIELD=Color.rgb(18,25,51), WHITE=Color.rgb(244,242,255), MUTED=Color.rgb(169,178,205), CYAN=Color.rgb(82,245,239), PURPLE=Color.rgb(174,80,255), PINK=Color.rgb(255,55,196), GREEN=Color.rgb(57,230,115);
     private SharedPreferences prefs;

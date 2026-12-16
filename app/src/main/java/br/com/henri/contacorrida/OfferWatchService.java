@@ -59,7 +59,7 @@ import java.util.regex.Pattern;
 import java.io.OutputStream;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-/** Local-only offer screen watcher. It never performs UI actions. */
+/** Acompanha ofertas localmente e nunca executa ações na tela. */
 public class OfferWatchService extends AccessibilityService {
     private static final String CHANNEL = "offers";
     private static final String MONITOR_CHANNEL = "copilot_monitor";
@@ -67,8 +67,8 @@ public class OfferWatchService extends AccessibilityService {
     private static final String UBER_DRIVER = "com.ubercab.driver";
     private static final String NINETY_NINE_DRIVER = "com.app99.driver";
     private static final String TEMPO_REAL_SIMULATOR = "br.com.henri.temporeal";
-    // Android does not allow an app to switch its own Accessibility service off.
-    // We instead pause screen work and remove overlays in finance apps.
+    // O Android não permite que um aplicativo desligue o próprio serviço de acessibilidade.
+    // Em vez disso, pausamos a leitura da tela e removemos as sobreposições em aplicativos financeiros.
     private static final java.util.Set<String> KNOWN_FINANCE_APPS = new java.util.HashSet<>(java.util.Arrays.asList(
         "com.nu.production", "com.bb.android", "com.itau", "br.com.bradesco", "br.gov.caixa",
         "br.com.santander", "br.com.intermedium", "com.c6bank.app", "com.mercadopago.wallet",
@@ -76,14 +76,14 @@ public class OfferWatchService extends AccessibilityService {
         "com.originalbank", "com.btgpactual.digital", "br.com.sicredi", "br.com.sicoobnet"
     ));
     private static final long COOLDOWN_MS = 20_000;
-    // Uber emits bursts of accessibility content-change events while an offer
-    // card animates. Bound the synchronous tree reads so they cannot starve the
-    // accessibility service's main thread and detach the monitor.
+    // O Uber emite vários eventos de mudança de conteúdo acessível enquanto o cartão
+    // da oferta anima. Limitamos as leituras síncronas da árvore para não bloquear a
+    // linha principal do serviço de acessibilidade nem desconectar o monitor.
     private static final long UBER_TREE_READ_INTERVAL_MS = 250L;
     private static final int MAX_ACCESSIBILITY_NODES = 350;
     private static final int MAX_ACCESSIBILITY_DEPTH = 24;
-    // Keep canvas-only 99 offer cards responsive without waiting for the old
-    // 1.5 second throttle before each screen capture.
+    // Mantém os cartões de oferta desenhados em tela pelo 99 responsivos, sem esperar
+    // o intervalo antigo de 1,5 segundo antes de cada captura.
     private static final long SCREENSHOT_INTERVAL_MS = 900;
     private static final Pattern FINAL_FARE_LABEL = Pattern.compile(
         "(?:\\b(?:voce\\s+)?ganhou\\b|\\bganh(?:os?|ei)\\s+(?:da|na)\\s+(?:corrida|viagem)\\b|\\bseus?\\s+ganhos?\\b|\\brecebid[oa]s?\\b|\\brecebeu\\b|\\bvalor\\s+(?:(?:final|total|recebido)\\s+)?(?:da\\s+)?(?:corrida|viagem)\\b|\\btotal\\s+(?:recebid[oa]|ganho|da\\s+(?:corrida|viagem))\\b|\\b(?:resumo|fechamento)\\s+(?:da\\s+)?(?:corrida|viagem)\\b|\\byou\\s+earned\\b|\\btrip\\s+(?:fare|earnings)\\b|\\btotal\\s+fare\\b)"
@@ -141,9 +141,10 @@ public class OfferWatchService extends AccessibilityService {
         @Override public void run() {
             if (pausedForBank || !NINETY_NINE_DRIVER.equals(activeDriverPackage)
                     || !isSelectedDriver(NINETY_NINE_DRIVER)) { periodic99Scheduled=false; return; }
-            // The 99 canvas has no useful accessibility tree on some screens,
-            // but a system shade/notification panel does. Do not OCR system UI
-            // while the driver app is merely behind it.
+            // Em algumas telas, o cartão desenhado pelo 99 não tem uma árvore de
+            // acessibilidade útil, mas o painel de notificações do sistema tem. Não
+            // fazemos reconhecimento de texto da interface do sistema quando o
+            // aplicativo de motorista está apenas atrás dela.
             if(isDriverSurfaceForeground(NINETY_NINE_DRIVER))captureAndReadScreen(NINETY_NINE_DRIVER, false);
             handler.postDelayed(this, 1_000L);
         }
@@ -188,9 +189,10 @@ public class OfferWatchService extends AccessibilityService {
         getSharedPreferences(DRIVER_PREFS,MODE_PRIVATE).edit().putLong(COPILOT_HEARTBEAT,System.currentTimeMillis()).apply();
         handler.removeCallbacks(monitorHeartbeat);
         handler.postDelayed(monitorHeartbeat,15_000L);
-        // An app update can reconnect this service while the driver app is
-        // already foregrounded, without a fresh window-state event. Identify
-        // only the foreground package and resume the 99 scan loop in that case.
+        // Uma atualização do aplicativo pode reconectar este serviço enquanto o
+        // aplicativo de motorista já está em primeiro plano, sem gerar um novo
+        // evento de janela. Nesse caso, identificamos apenas o pacote em primeiro
+        // plano e retomamos a busca do 99.
         handler.postDelayed(() -> {
             AccessibilityNodeInfo active=getRootInActiveWindow();
             if(active==null)return;
@@ -215,7 +217,7 @@ public class OfferWatchService extends AccessibilityService {
         updateMonitoringForegroundService();
     }
 
-    /** Keep the user-enabled monitor visible to Android/Xiaomi as active work. */
+    /** Mantém o monitor ativado pelo usuário visível ao Android e à Xiaomi como tarefa ativa. */
     private void updateMonitoringForegroundService(){
         boolean shouldRun=getSharedPreferences("driver",MODE_PRIVATE).getBoolean("copilot_enabled",true);
         if(shouldRun){
@@ -265,9 +267,9 @@ public class OfferWatchService extends AccessibilityService {
         }
         boolean windowChanged=event.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED;
         if(getPackageName().equals(packageName)){
-            // Accessibility overlays are attributed to this package too. They
-            // can emit window events when the shortcut bubble is tapped; only
-            // a real Activity window should hide the bubble and clear overlays.
+            // As sobreposições de acessibilidade também são atribuídas a este pacote.
+            // Elas podem emitir eventos de janela quando a bolha de atalho é tocada;
+            // apenas uma janela real de atividade deve ocultar a bolha e remover as sobreposições.
             if(windowChanged&&isTempoActivityWindow(event)){
                 tempoAppForeground=true;
                 activeDriverPackage="";
@@ -309,10 +311,10 @@ public class OfferWatchService extends AccessibilityService {
             }
         }
         if (root == null) {
-            // Uber can draw the incoming request as a non-focusable system
-            // overlay above the launcher, and 99 can render its card on canvas.
-            // In both cases the active app root is unrelated or absent; OCR the
-            // display only while a recent event/window confirms the driver UI.
+            // O Uber pode desenhar a solicitação como uma sobreposição do sistema sem
+            // foco sobre a tela inicial, e o 99 pode desenhar seu cartão na própria tela.
+            // Nos dois casos, a janela ativa pode não ter relação com a oferta; só lemos
+            // a tela quando um evento ou janela recente confirma o aplicativo de motorista.
             if (Build.VERSION.SDK_INT >= 30) {
                 captureAndReadScreen(packageName, false);
             }
@@ -322,15 +324,15 @@ public class OfferWatchService extends AccessibilityService {
         int[] nodeCount = new int[]{0};
         appendVisibleText(root, visible, 0, nodeCount);
         String[] bestCard = new String[]{""};
-        // Uber offers are presented as one dedicated native offer window; the
-        // full visible tree is sufficient. Rebuilding every nested subtree is
-        // quadratic in text volume and was blocking this service on large trees.
+        // As ofertas do Uber aparecem em uma única janela nativa dedicada; toda a árvore
+        // visível é suficiente. Reconstruir cada subárvore aninhada cresce de forma
+        // quadrática com o volume de texto e estava bloqueando o serviço em árvores grandes.
         if (!UBER_DRIVER.equals(packageName)) {
             collectBestOfferCard(root, packageName, 0, new int[]{0}, bestCard);
         }
-        // 99 draws parts of the screen in Flutter/Canvas; its account total is
-        // also visible in the same window. If no offer subtree is isolated,
-        // leave extraction to OCR instead of mixing that total with route text.
+        // O 99 desenha partes da tela com Flutter e Canvas; o total da conta também
+        // aparece nessa janela. Se não for possível isolar a área da oferta, deixamos
+        // a extração para o reconhecimento de texto para não misturar o total com o trajeto.
         String text = bestCard[0].isEmpty() ? (NINETY_NINE_DRIVER.equals(packageName) ? "" : visible.toString()) : bestCard[0];
         removeCancelledRideIfConfirmed(packageName,text);
         markRideCompletedIfConfirmed(packageName,visible.toString());
@@ -341,8 +343,8 @@ public class OfferWatchService extends AccessibilityService {
             cancelClearAfterMiss();
             OfferDetails details = OfferDetails.parse(text, packageName);
             if(details.fare.isEmpty()){
-                // A balance or the amount from another part of the screen is not
-                // a ride fare. Never alert or draw a card without a parsed fare.
+                // O saldo ou um valor de outra parte da tela não é o preço da corrida.
+                // Nunca exibimos um alerta ou cartão sem identificar um preço.
                 if(NINETY_NINE_DRIVER.equals(packageName))scheduleClearAfterMiss();else removeOfferOverlay();
                 if(Build.VERSION.SDK_INT>=30)captureAndReadScreen(packageName,false);
             }else{
@@ -352,19 +354,19 @@ public class OfferWatchService extends AccessibilityService {
             }
         } else {
             if (NINETY_NINE_DRIVER.equals(packageName)) {
-                // 99 frequently emits accessibility events for its canvas shell
-                // without exposing offer text. Those partial events must not
-                // dismiss a card that OCR has already confirmed.
+                // O 99 costuma emitir eventos de acessibilidade para a área do cartão
+                // sem expor o texto da oferta. Esses eventos parciais não devem ocultar
+                // um cartão que já foi confirmado pelo reconhecimento de texto.
                 captureAndReadScreen(packageName, false);
                 root.recycle();
                 return;
             }
-            // Driver screens emit brief partial trees while an offer animates.
-            // Keep the compact card through these transient accessibility updates.
+            // As telas de motorista emitem árvores parciais por instantes enquanto a
+            // oferta anima. Mantemos o cartão compacto durante essas atualizações passageiras.
             scheduleClearAfterMiss();
-            // 99's Flutter tree often contains no card text at all. Remove our
-            // own overlay before OCR so the screenshot can be read and so an
-            // old card does not block scanning a newly offered 99 ride.
+            // A árvore Flutter do 99 muitas vezes não contém o texto do cartão. Removemos
+            // nossa sobreposição antes do reconhecimento para permitir a leitura da captura
+            // e evitar que um cartão antigo atrapalhe a busca por uma nova oferta.
             captureAndReadScreen(packageName, false);
         }
         root.recycle();
@@ -389,8 +391,8 @@ public class OfferWatchService extends AccessibilityService {
                 String label = appLabel == null ? "" : appLabel.toString().toLowerCase(Locale.ROOT);
                 finance = label.matches(".*(?:banco|bank|finance|finan[cç]as|nubank|nu pagamentos|ita[uú]|bradesco|caixa|santander|\\binter\\b|\\bc6\\b|picpay|mercado pago|pagbank|sicredi|sicoob|btg|neon|\\bnext\\b|original|bmg|banrisul|banestes|\\bbrb\\b|safra|daycoval|\\bbv\\b|\\bxp\\b|sofisa|agibank|will bank|99 ?pay|recarga ?pay|wise|nomad|avenue|pagseguro|stone|cresol|\\bpaypal\\b|google pay|samsung wallet|wallet|carteira|pagamento).*" );
             } catch (Exception ignored) {
-                // Package visibility or missing metadata: known banking apps above
-                // remain covered by the explicit package list.
+                // Pacote não visível ou sem metadados: os aplicativos bancários conhecidos
+                // continuam cobertos pela lista explícita acima.
             }
         }
         financePackageCache.put(packageName, finance);
@@ -446,8 +448,8 @@ public class OfferWatchService extends AccessibilityService {
 
     static boolean looksLikeOffer(String text,String packageName) {
         String t=text.toLowerCase(Locale.ROOT);
-        // A card's R$/km metric is not its fare. Treating that metric as a fare
-        // caused OCR to select a tiny partial 99 subtree and then parse no price.
+        // A métrica R$/km do cartão não é o preço da corrida. Tratá-la como preço fazia
+        // o reconhecimento selecionar uma pequena parte da tela do 99 e não encontrar valor.
         boolean fare=hasRideFareAmount(text);
         if(!fare)return false;
         boolean accept=t.contains("aceitar")||t.contains("accept")||t.contains("escolher");
@@ -462,16 +464,16 @@ public class OfferWatchService extends AccessibilityService {
         boolean uberProduct=UBER_DRIVER.equals(packageName)&&t.matches("(?s).*(?:uberx|comfort|black|exclusivo).*" );
         boolean ninetyNineProduct=NINETY_NINE_DRIVER.equals(packageName)&&t.matches("(?s).*(?:99\\s*pop|99pop|99\\s*moto|99plus|taxi|pop).*");
         boolean simulatorCard=TEMPO_REAL_SIMULATOR.equals(packageName)&&t.contains("simulação")&&t.contains("teste")&&twoLegs&&rating;
-        // Some offer cards expose only fare, rating and two route legs; the button
-        // and product label may be absent or localized (e.g. Priority).
+        // Alguns cartões mostram apenas o preço, a avaliação e dois trechos do trajeto;
+        // o botão e o nome da categoria podem não aparecer ou estar localizados, como "Prioridade".
         boolean strongCard=twoLegs&&(rating||cardCue);
-        // 99's Recursos card labels the feed as Solicitações and may expose
-        // only one of its two route legs to accessibility/OCR at a time. The
-        // card therefore needs its own price-per-distance and rider/card cues.
+        // O cartão Recursos do 99 identifica a lista como Solicitações e pode mostrar
+        // apenas um dos trechos do trajeto por vez à acessibilidade ou ao reconhecimento.
+        // Por isso, o cartão precisa de sinais próprios de preço por distância e passageiro.
         boolean perKm=t.matches("(?s).*(?:r\\s*\\$\\s*/\\s*km|r\\s*\\$\\s*[0-9]+(?:[,.][0-9]+)?\\s*/\\s*km).*");
-        // On 99 require both the pickup and trip legs. One leg alone led to
-        // incorrect R$/km and R$/hour calculations and could match non-offer
-        // screens that happened to contain an amount and one route distance.
+        // No 99, exigimos o trecho até a coleta e o trecho da corrida. Um trecho só
+        // gerava cálculos incorretos de R$/km e R$/hora e podia corresponder a telas
+        // sem oferta que apenas continham um valor e uma distância.
         boolean ninetyNineOffer=NINETY_NINE_DRIVER.equals(packageName)&&distanceLegCount>=2
             &&(accept||rating||ninetyNineProduct)&&(perKm||rating||ninetyNineProduct);
         return (route&&(accept||uberProduct||cardCue||strongCard))||ninetyNineOffer||simulatorCard;
@@ -488,8 +490,8 @@ public class OfferWatchService extends AccessibilityService {
         return false;
     }
 
-    /** Reassembles individual accessibility subtrees so multiple 99 cards on a list
-     * are parsed separately instead of combining prices and route legs. */
+    /** Reúne subárvores individuais de acessibilidade para analisar separadamente os vários
+     * cartões da lista do 99, sem misturar preços e trechos do trajeto. */
     private String collectBestOfferCard(AccessibilityNodeInfo node,String packageName,int depth,int[] count,String[] best) {
         if(node==null||depth>MAX_ACCESSIBILITY_DEPTH||count[0]++>=MAX_ACCESSIBILITY_NODES)return "";
         StringBuilder subtree=new StringBuilder();
@@ -511,9 +513,9 @@ public class OfferWatchService extends AccessibilityService {
         long now = SystemClock.elapsedRealtime();
         if (now - lastScreenshotAt < SCREENSHOT_INTERVAL_MS || !screenshotInFlight.compareAndSet(false, true)) return;
         lastScreenshotAt = now;
-        // Keep the floating card on screen during capture. Hiding and restoring it
-        // for every OCR pass made it visibly blink while the 99 screen was polled.
-        // Exclude its OCR blocks below so its own text cannot be mistaken for an offer.
+        // Mantemos o cartão flutuante na tela durante a captura. Ocultá-lo e restaurá-lo
+        // em cada leitura fazia o cartão piscar enquanto verificávamos a tela do 99.
+        // Os blocos do cartão são excluídos depois para que o texto não pareça uma oferta.
         Rect overlayBounds=null;
         View visibleOverlay=offerOverlay;
         if(visibleOverlay!=null&&visibleOverlay.isShown()){
@@ -535,7 +537,7 @@ public class OfferWatchService extends AccessibilityService {
                     Bitmap hardwareBitmap = Bitmap.wrapHardwareBuffer(hardwareBuffer, result.getColorSpace());
                     if (hardwareBitmap != null) bitmap = hardwareBitmap.copy(Bitmap.Config.ARGB_8888, false);
                 } catch (Exception ignored) {
-                    // Screenshot/OCR is best-effort; never block the driver app.
+                    // A captura e o reconhecimento são aproximados; nunca bloqueamos o aplicativo de motorista.
                 } finally {
                     hardwareBuffer.close();
                 }
@@ -558,10 +560,9 @@ public class OfferWatchService extends AccessibilityService {
                         removeCancelledRideIfConfirmed(packageName,recognized);
                         markRideCompletedIfConfirmed(packageName,recognized);
                         String ocrCard=bestOfferBlock(resultText,packageName,excludedOverlayBounds);
-                        // Never parse the whole 99 screen as a fallback: that
-                        // screen includes a wallet/earned total outside the card.
-                        // 99's screen includes account and status values outside
-                        // the offer card. Never interpret the full screen as fare.
+                        // Nunca analisamos a tela inteira do 99 como alternativa: ela
+                        // inclui o saldo da carteira e valores da conta fora do cartão.
+                        // Nunca interpretamos esses valores externos como preço da oferta.
                         String parseText=ocrCard.isEmpty()?(NINETY_NINE_DRIVER.equals(packageName)?"":recognized):ocrCard;
                         boolean detected=!parseText.isEmpty()&&looksLikeOffer(parseText,packageName);
                         OfferDetails details=detected?OfferDetails.parse(parseText,packageName):null;
@@ -573,9 +574,9 @@ public class OfferWatchService extends AccessibilityService {
                             notifyForOffer(packageName);
                             if(getSharedPreferences("driver",MODE_PRIVATE).getBoolean("save_screenshot",false))saveOfferImage(imageBitmap);
                         } else if (NINETY_NINE_DRIVER.equals(packageName) && !detected) {
-                            // A transient OCR miss gets the configured grace
-                            // period, but repeated poll misses must not restart
-                            // that timer forever after the offer has vanished.
+                            // Uma falha momentânea no reconhecimento recebe o intervalo
+                            // de tolerância configurado, mas falhas repetidas não devem
+                            // reiniciar esse período para sempre depois que a oferta sumir.
                             scheduleClearAfterMiss();
                         } else if(detected) {
                             Log.d("TempoOffer", "card candidate ignored: fare not isolated from other screen values");
@@ -593,7 +594,7 @@ public class OfferWatchService extends AccessibilityService {
         });
     }
 
-    /** Find the driver's own window, including non-focusable offer overlays. */
+    /** Encontra a janela do aplicativo de motorista, incluindo sobreposições sem foco. */
     private AccessibilityNodeInfo getDriverWindowRoot(String expectedPackage){
         try{
             List<AccessibilityWindowInfo> windows=getWindows();
@@ -609,14 +610,14 @@ public class OfferWatchService extends AccessibilityService {
                         return matched;
                     }
                 }catch(RuntimeException ignored){
-                    // A transient window may disappear while the tree is read.
+                    // Uma janela temporária pode desaparecer enquanto a árvore é lida.
                 }finally{
                     if(candidate!=null)candidate.recycle();
                     window.recycle();
                 }
             }
         }catch(RuntimeException ignored){
-            // Fall through to the active root/event source paths.
+            // Continua pelas alternativas da janela raiz ativa e da origem do evento.
         }
         AccessibilityNodeInfo active=getRootInActiveWindow();
         if(active==null)return null;
@@ -626,7 +627,7 @@ public class OfferWatchService extends AccessibilityService {
         return null;
     }
 
-    /** The request can be a driver-owned overlay while the launcher keeps focus. */
+    /** A solicitação pode ser uma sobreposição do aplicativo de motorista enquanto a tela inicial mantém o foco. */
     private boolean isDriverSurfaceForeground(String expectedPackage){
         if(pausedForBank||!expectedPackage.equals(activeDriverPackage)||!isSelectedDriver(expectedPackage))return false;
         AccessibilityNodeInfo driverRoot=getDriverWindowRoot(expectedPackage);
@@ -638,7 +639,7 @@ public class OfferWatchService extends AccessibilityService {
             if(activePackage!=null&&expectedPackage.contentEquals(activePackage)){active.recycle();return true;}
             active.recycle();
         }
-        // Keep a short allowance for non-focusable driver overlays on launchers.
+        // Mantém uma tolerância breve para sobreposições sem foco na tela inicial.
         return SystemClock.elapsedRealtime()-lastDriverEventAt<=2_000L;
     }
 
@@ -667,7 +668,7 @@ public class OfferWatchService extends AccessibilityService {
         handler.postDelayed(clearAfterMiss,1_000L);
     }
 
-    /** Commit only when the driver activates the offer's accept/select action. */
+    /** Registra a corrida somente quando o motorista ativa a ação de aceitar ou selecionar a oferta. */
     private void recordAcceptedRideFromClick(AccessibilityEvent event,String packageName){
         if(pendingRideOffer==null||pendingRideGrade==null||pendingRideSaved||!packageName.equals(pendingRideOffer.packageName))return;
         StringBuilder clicked=new StringBuilder();
@@ -717,7 +718,7 @@ public class OfferWatchService extends AccessibilityService {
         Log.i("TempoOffer","Removed cancelled accepted ride from history: "+packageName);
     }
 
-    /** Count revenue only after Uber/99 exposes an unmistakable completed-ride screen. */
+    /** Conta o ganho apenas quando o Uber ou o 99 exibe claramente uma corrida concluída. */
     private void markRideCompletedIfConfirmed(String packageName,String text){
         if(!UBER_DRIVER.equals(packageName)&&!NINETY_NINE_DRIVER.equals(packageName))return;
         if(text==null||text.isEmpty())return;
@@ -755,8 +756,8 @@ public class OfferWatchService extends AccessibilityService {
         String[] lines=normalized.split("\\R");
         for(int i=0;i<lines.length;i++){
             if(!FINAL_FARE_LABEL.matcher(lines[i]).find())continue;
-            // OCR often puts “Você ganhou” on one line and the currency on the
-            // following line, so inspect a small local neighborhood only.
+            // O reconhecimento costuma colocar “Você ganhou” em uma linha e o valor
+            // monetário na seguinte; por isso, verificamos apenas o trecho ao redor.
             StringBuilder context=new StringBuilder();
             for(int j=Math.max(0,i-1);j<=Math.min(lines.length-1,i+2);j++)context.append(' ').append(lines[j]);
             Matcher amountMatcher=CURRENCY_AMOUNT.matcher(context);
@@ -778,7 +779,7 @@ public class OfferWatchService extends AccessibilityService {
         }catch(Exception ignored){return "";}
     }
 
-    /** Tests larger contiguous OCR windows because 99 splits one card into many blocks. */
+    /** Examina trechos maiores e contínuos porque o 99 divide um cartão em vários blocos. */
     private String bestOfferBlock(com.google.mlkit.vision.text.Text recognized,String packageName,Rect excludedBounds) {
         java.util.List<com.google.mlkit.vision.text.Text.TextBlock> blocks=recognized.getTextBlocks();
         String best="";
@@ -793,10 +794,10 @@ public class OfferWatchService extends AccessibilityService {
                 if(window.length()>0)window.append('\n');window.append(blocks.get(end).getText());
                 String candidate=window.toString();
                 if(!looksLikeOffer(candidate,packageName))continue;
-                // Prefer a contiguous offer block that includes the passenger
-                // rating and both route legs. Choosing the shortest matching
-                // window often stopped at fare + route text and dropped the
-                // star/rating line displayed elsewhere in the same card.
+                // Preferimos um bloco contínuo da oferta que inclua a avaliação do
+                // passageiro e os dois trechos do trajeto. O menor trecho correspondente
+                // muitas vezes parava no preço e no trajeto, deixando de fora a linha
+                // com estrela e avaliação exibida em outra parte do mesmo cartão.
                 OfferDetails details=OfferDetails.parse(candidate,packageName);
                 int score=0;
                 if(!details.fare.isEmpty())score+=4;
@@ -826,10 +827,10 @@ public class OfferWatchService extends AccessibilityService {
         if(pendingRideOffer==null||!candidateKey.equals(pendingRideOffer.offerBaseKey))pendingRideSaved=false;
         pendingRideOffer=d;
         pendingRideGrade=classifyOffer(d,prefs);
-        // This method is reached only after the offer detector found a fare
-        // and the app-specific card cues/route structure matched. Show the
-        // first validated read immediately; waiting for a second full OCR pass
-        // added up to several seconds to every 99 canvas offer.
+        // Este método só é chamado depois que o detector encontra um preço e confirma
+        // os sinais e o formato do cartão daquele aplicativo. Mostramos a primeira leitura
+        // validada imediatamente; esperar por outra leitura completa acrescentava vários
+        // segundos a cada oferta desenhada pelo 99.
         if(d.offerBaseKey.equals(activeOfferKey)&&offerDismissed)return;
         if(d.offerBaseKey.equals(activeOfferKey)&&offerOverlay!=null)return;
         if(!d.offerBaseKey.isEmpty()&&!d.offerBaseKey.equals(activeOfferKey)){activeOfferKey=d.offerBaseKey;offerDismissed=false;}
@@ -897,15 +898,15 @@ public class OfferWatchService extends AccessibilityService {
     }
     private OfferGrade classifyOffer(OfferDetails d,SharedPreferences prefs){
         double km=parseMetric(d.perKm),hour=parseMetric(d.perHour),rating=parseMetric(d.rating);
-        // Classify the same gross metrics shown on the offer card. Subtracting
-        // the optional vehicle cost here made a visibly good offer appear red.
+        // Classificamos as mesmas métricas brutas exibidas no cartão da oferta. Subtrair
+        // aqui o custo opcional do veículo fazia uma oferta aparentemente boa ficar vermelha.
         int kmState=gradeMetric(km,prefs.getFloat("threshold_km_low",1.10f),parseThreshold(prefs,"goal_km",2.00));
         int hourState=gradeMetric(hour,prefs.getFloat("threshold_hour_low",41f),parseThreshold(prefs,"goal_hour",60));
         int ratingState=gradeMetric(rating,prefs.getFloat("threshold_rating_low",4.70f),prefs.getFloat("threshold_rating_high",4.90f));
-        // -1 means a source metric was not legible. Incomplete offers stay yellow;
-        // a readable value below any red boundary takes precedence. The Gigu
-        // history examples show a ride green with two green metrics and one
-        // yellow metric, while any metric below red makes the ride red.
+        // -1 significa que uma métrica de origem não estava legível. Ofertas incompletas
+        // ficam amarelas; um valor legível abaixo do limite vermelho prevalece. Os exemplos
+        // de histórico do GigU mostram uma corrida verde com duas métricas verdes e uma
+        // amarela; qualquer métrica abaixo do limite vermelho deixa a corrida vermelha.
         boolean incomplete=kmState<0||hourState<0||ratingState<0;
         int redCount=(kmState==0?1:0)+(hourState==0?1:0)+(ratingState==0?1:0);
         int greenCount=(kmState==2?1:0)+(hourState==2?1:0)+(ratingState==2?1:0);
@@ -1112,8 +1113,8 @@ public class OfferWatchService extends AccessibilityService {
         addShortcut(primary,"R$","Ganhos",()->{
             SharedPreferences prefs=getSharedPreferences("driver",MODE_PRIVATE);
             boolean wasActive=prefs.getBoolean("earnings_enabled",false);
-            // Always allow turning the feature off, even if Copiloto has since
-            // been paused. Copiloto is required only for a transition to ON.
+            // Sempre permitimos desligar o recurso, mesmo que o Copiloto tenha sido pausado.
+            // O Copiloto é exigido apenas para ativar o recurso.
             if(!wasActive&&!isCopilotActive()){
                 Toast.makeText(this,"Ative o Copiloto antes de usar o Cálculo de Ganhos.",Toast.LENGTH_LONG).show();
                 return;

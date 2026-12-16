@@ -14,7 +14,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
-/** Camera-only configuration, kept separate from the general pilot settings. */
+/** Configurações exclusivas da câmera, separadas das configurações gerais do aplicativo. */
 public class CameraSettingsActivity extends Activity {
     private static final int BG=Color.rgb(7,9,22), NAV=Color.rgb(8,24,51), CARD=Color.rgb(14,19,42), WHITE=Color.rgb(244,242,255), MUTED=Color.rgb(169,178,205), CYAN=Color.rgb(82,245,239), PURPLE=Color.rgb(174,80,255), PINK=Color.rgb(255,55,196);
     private SharedPreferences prefs;

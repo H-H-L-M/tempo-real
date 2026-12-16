@@ -25,7 +25,7 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
-/** Tempo R$ feature hub, following the user's GigU screen references independently. */
+/** Central de recursos do Tempo R$, seguindo as referências de tela do GigU sem dependência. */
 public class HomeActivity extends Activity {
     private static final int BG=Color.rgb(7,9,22), NAV=Color.rgb(8,24,51), CARD=Color.rgb(14,19,42), FIELD=Color.rgb(18,25,51);
     private static final int WHITE=Color.rgb(244,242,255), MUTED=Color.rgb(169,178,205), CYAN=Color.rgb(82,245,239), PURPLE=Color.rgb(174,80,255), PINK=Color.rgb(255,55,196), GREEN=Color.rgb(77,230,170);

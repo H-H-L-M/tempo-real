@@ -6,7 +6,7 @@ import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Best-effort, on-device extraction of visible ride-offer text. */
+/** Extração aproximada, feita no aparelho, do texto visível das ofertas de corrida. */
 final class OfferDetails {
     static final class Leg {
         final String minutes;
@@ -49,8 +49,8 @@ final class OfferDetails {
         String perHour=match("(?is)R\\s*\\$\\s*/\\s*(?:hora|h|hr)\\s*([0-9]+(?:[,.][0-9]+)?)",flat,1);
         String rating=match("(?is)(?:nota|avalia[cç][aã]o(?:\\s+do\\s+passageiro)?)\\s*[:]?\\s*([0-5][,.][0-9]{1,2})",flat,1);
         String tripCount=match("(?i)([0-9]{1,6})\\s*corridas",flat,1);
-        // Uber/99 offer cards commonly render the passenger rating as a star
-        // followed by "4,91 (192)" instead of labeling it "Nota".
+        // Os cartões de oferta do Uber e do 99 costumam mostrar a avaliação do passageiro
+        // com uma estrela seguida de "4,91 (192)", sem o rótulo "Nota".
         if(rating.isEmpty())rating=match("(?is)([0-5][,.][0-9]{2})\\s*\\(\\s*[0-9]{1,6}\\s*\\)",flat,1);
         if(rating.isEmpty())rating=match("(?is)([0-5][,.][0-9]{2})\\s*[•·|]\\s*[0-9]{1,6}\\s*corridas",flat,1);
         if(rating.isEmpty())rating=match("(?is)(?:★|☆|\\bstar\\b|\\bestrela\\b)\\s*([0-5][,.][0-9]{1,2})",flat,1);
@@ -83,24 +83,24 @@ final class OfferDetails {
             else totalMin=match("(?i)([0-9]{1,3})\\s*min(?:uto|utos)?",flat,1);
         }
         if(totalKm.isEmpty())totalKm=match("(?i)([0-9]+(?:[,.][0-9]+)?)\\s*km",flat,1);
-        // Full-screen OCR may encounter wallet totals, balances or another app's
-        // banner before the ride price. When the card also exposes R$/km and
-        // distance, choose the currency amount that agrees with those values.
+        // O reconhecimento da tela inteira pode encontrar totais da carteira, saldos ou
+        // avisos de outro aplicativo antes do preço da corrida. Se o cartão também mostrar
+        // R$/km e distância, escolhe-se o valor em dinheiro compatível com essas medidas.
         if(explicitPerKm&&!totalKm.isEmpty()&&!fareCandidates.isEmpty()){
             double expected=number(perKm)*number(totalKm);
             if(expected>0){String best="";double bestError=Double.MAX_VALUE;for(String candidate:fareCandidates){double amount=number(candidate);if(amount<=0)continue;double error=Math.abs(amount-expected)/expected;if(error<bestError){bestError=error;best=candidate;}}if(bestError<=0.25)fare=best;}
         }
         if(fare.isEmpty())fare=contextualFare(raw,fareCandidates);
-        // In 99's canvas offer card, OCR sometimes returns the fare and R$/km
-        // but only one of the route legs. The distance cross-check then cannot
-        // validate the fare, and contextual scoring may lack nearby labels.
-        // Since this input is already isolated by bestOfferBlock, prefer the
-        // largest non-metric currency value only with unmistakable card cues.
+        // No cartão de oferta do 99, o reconhecimento às vezes encontra o valor e o R$/km,
+        // mas só uma parte do trajeto. A conferência da distância não consegue validar o
+        // preço, e a análise de contexto pode não encontrar rótulos próximos.
+        // Como esta entrada já foi isolada por bestOfferBlock, prioriza-se o maior valor
+        // monetário que não seja uma métrica apenas quando os sinais do cartão forem claros.
         if(fare.isEmpty()&&"com.app99.driver".equals(packageName)&&!fareCandidates.isEmpty()){
             boolean acceptCue=flat.toLowerCase(Locale.ROOT).contains("escolher")||flat.toLowerCase(Locale.ROOT).contains("aceitar");
-            // A full-screen 99 OCR can include the driver's balance and metric
-            // values. Only use an unlabelled fallback when exactly one money
-            // amount remains and the actual offer action and a route leg exist.
+            // O reconhecimento da tela inteira do 99 pode incluir o saldo do motorista e
+            // valores de métricas. Só usa um valor sem rótulo quando resta exatamente um
+            // valor monetário e há uma ação de oferta e uma parte do trajeto visíveis.
             if(acceptCue&&legMatches.size()>=1&&fareCandidates.size()==1)fare=fareCandidates.get(0);
         }
         if("com.app99.driver".equals(packageName)&&explicitPerKm&&!totalKm.isEmpty()){
@@ -108,25 +108,25 @@ final class OfferDetails {
             if(expected>0&&!fareCandidates.isEmpty()){
                 String closest="";double closestError=Double.MAX_VALUE;
                 for(String candidate:fareCandidates){double error=Math.abs(number(candidate)-expected)/expected;if(error<closestError){closestError=error;closest=candidate;}}
-                // Cross-check against the card's own R$/km and route distance so
-                // OCR can't turn another amount on the screen into the fare.
+                // Confere com o R$/km do próprio cartão e a distância do trajeto para que
+                // o reconhecimento não interprete outro valor da tela como preço da corrida.
                 if(closestError<=0.40)fare=closest;
                 else if(!fare.isEmpty()&&Math.abs(number(fare)-expected)/expected>0.40)fare="";
             }
         }
-        // OCR may merge digits from separate labels (for example R$ 6,90,
-        // R$/km and route distance) into one enormous amount. Never show or
-        // store those impossible values as if they were a real offer.
+        // O reconhecimento pode juntar números de rótulos diferentes (por exemplo, R$ 6,90,
+        // R$/km e distância do trajeto) e formar um valor enorme. Nunca exiba nem salve
+        // esses valores impossíveis como se fossem uma oferta real.
         if(!fare.isEmpty()&&number(fare)>500.0)fare="";
         if(!perKm.isEmpty()&&number(perKm)>50.0)perKm="";
         if(!perHour.isEmpty()&&number(perHour)>1000.0)perHour="";
         if(!totalKm.isEmpty()&&number(totalKm)>500.0)totalKm="";
         if(!totalMin.isEmpty()&&number(totalMin)>1440.0)totalMin="";
-        // The Gigu history examples calculate both rates from the full offer:
-        // fare divided by the sum of pickup + ride distance/time. Recompute
-        // readable card metrics from those totals instead of trusting a rounded
-        // or misread on-card rate; retain the displayed rate only when totals
-        // were not available to OCR.
+        // Os exemplos do histórico do GigU calculam as duas tarifas usando a oferta completa:
+        // preço dividido pela soma da distância ou do tempo até a coleta e durante a corrida.
+        // Recalcula as métricas legíveis do cartão com esses totais em vez de confiar numa
+        // tarifa arredondada ou lida incorretamente; mantém a tarifa exibida só quando os
+        // totais não estiverem disponíveis para o reconhecimento.
         if(!fare.isEmpty()&&!totalKm.isEmpty()){double k=number(totalKm);if(k>0)perKm=decimal(number(fare)/k);}
         if(!fare.isEmpty()&&!totalMin.isEmpty()){double m=number(totalMin);if(m>0)perHour=decimal(number(fare)*60/m);}
         String base=fare.isEmpty()?"":app+"|"+fare;

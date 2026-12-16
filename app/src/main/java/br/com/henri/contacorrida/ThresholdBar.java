@@ -9,7 +9,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import java.util.Locale;
 
-/** Two draggable crystal handles with green, yellow, and red neon zones. */
+/** Dois controles arrastáveis em formato de cristal, com faixas neon verdes, amarelas e vermelhas. */
 final class ThresholdBar extends View {
     interface Listener { void onChanged(double lowLimit, double highLimit); }
     private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);

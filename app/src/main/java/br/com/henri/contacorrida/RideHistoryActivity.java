@@ -25,7 +25,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
-/** Local history of completed rides analyzed by the on-device reader. */
+/** Histórico local de corridas concluídas e analisadas pelo leitor do aparelho. */
 public class RideHistoryActivity extends Activity {
     private static final int BG=Color.rgb(7,9,22), NAV=Color.rgb(8,24,51), CARD=Color.rgb(14,25,46), WHITE=Color.rgb(244,242,255), MUTED=Color.rgb(165,177,198), CYAN=Color.rgb(82,245,239), PURPLE=Color.rgb(174,80,255), ORANGE=Color.rgb(255,112,0);
     private LinearLayout page, list;
@@ -60,7 +60,7 @@ public class RideHistoryActivity extends Activity {
         dateFilter.setText("▦  "+selectedDate);appFilter.setText("▤  "+selectedApp);
     }
 
-    /** Apply the current offer formulas and thresholds to records already saved locally. */
+    /** Aplica as fórmulas e os limites atuais das ofertas aos registros salvos localmente. */
     private void recalculateSavedEntries(SharedPreferences prefs){
         boolean changed=false;
         for(int i=0;i<entries.length();i++){
@@ -74,8 +74,8 @@ public class RideHistoryActivity extends Activity {
             if(fare>=0&&minutes>0)perHour=metricNumber(fare*60.0/minutes);
 
             double km=parseNumber(perKm),hour=parseNumber(perHour),rating=parseNumber(item.optString("rating",""));
-            // Keep history grades consistent with the gross offer metrics
-            // displayed in the card; vehicle cost must not silently change color.
+            // Mantém as classificações do histórico coerentes com as métricas brutas
+            // exibidas no cartão; o custo do veículo não deve alterar a cor sem aviso.
             int kmState=metricState(km,prefs.getFloat("threshold_km_low",1.10f),threshold(prefs,"goal_km",2.00));
             int hourState=metricState(hour,prefs.getFloat("threshold_hour_low",41f),threshold(prefs,"goal_hour",60));
             int ratingState=metricState(rating,prefs.getFloat("threshold_rating_low",4.70f),prefs.getFloat("threshold_rating_high",4.90f));
