@@ -1,0 +1,34 @@
+# Android / Gradle output
+.gradle/
+/.gradle-user-home/
+**/build/
+local.properties
+*.iml
+.idea/
+
+# Local SDKs and reverse-engineering material
+/toolchain/
+/analysis/
+/archive/
+/docs/
+/output/
+/tmp/
+
+# Local installers and debug builds
+*.apk
+*.aab
+*.jks
+*.keystore
+*.p12
+
+# Local captures and generated previews
+/*.png
+/branding/*.png
+/tempo-*.png
+/*.xml
+/goal-celebration-preview.wav
+
+# IDE and OS noise
+.DS_Store
+Thumbs.db
+hs_err_pid*

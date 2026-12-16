@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Tempo Real</string>
+    <string name="offer_watch_description">Monitora localmente ofertas visíveis nos apps de motorista selecionados, lendo texto acessível e usando OCR no aparelho quando necessário. Não aceita nem recusa corridas. Só salva uma captura se essa opção estiver ativada nos ajustes.</string>
+</resources>
